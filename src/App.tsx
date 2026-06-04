@@ -51,7 +51,7 @@ export default function App() {
   const [eisenhower, setEisenhower] = useState<number>(2); // Default Q2
   const [energy, setEnergy] = useState<'high' | 'medium' | 'low'>('medium'); // Default medium
   const [category, setCategory] = useState<'work' | 'learning' | 'personal'>('work');
-  const [estimatedMin, setEstimatedMin] = useState<number>(30); // Default 30 min
+  const [estimatedMin, setEstimatedMin] = useState<number | "">(30); // Default 30 min
   const [scheduledAt, setScheduledAt] = useState<string>("");
   const [dueAt, setDueAt] = useState<string>("");
 
@@ -196,7 +196,13 @@ export default function App() {
   const handleCreateTask = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) {
-      showToast("❌ Tiêu đề công việc không được rỗng!");
+      showToast("❌ Tiêu đề công việc không được để trống!");
+      return;
+    }
+
+    const mins = estimatedMin === "" ? 30 : Number(estimatedMin);
+    if (isNaN(mins) || mins < 5 || mins > 480) {
+      showToast("❌ Thời gian ước lượng phải trong khoảng từ 5 đến 480 phút!");
       return;
     }
 
@@ -208,7 +214,7 @@ export default function App() {
           title,
           description,
           category,
-          estimated_min: estimatedMin,
+          estimated_min: mins,
           scheduled_at: scheduledAt || undefined,
           due_at: dueAt || undefined,
           eisenhower_q: eisenhower,
@@ -222,6 +228,7 @@ export default function App() {
         setDescription("");
         setScheduledAt("");
         setDueAt("");
+        setEstimatedMin(30);
         setConflictAlert(null);
         fetchTasks();
         fetchDashboardStats();
@@ -236,6 +243,7 @@ export default function App() {
       }
     } catch (err) {
       console.error(err);
+      showToast("❌ Không thể kết nối với API máy chủ.");
     }
   };
 
@@ -740,11 +748,10 @@ export default function App() {
                   <label className="block text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1.5">Tiêu đề công việc <span className="text-red-400">*</span></label>
                   <input
                     type="text"
-                    required
                     placeholder="Điền tên công việc cụ thể..."
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    className="w-full bg-slate-900/80 border border-slate-800 text-sm py-2 rounded-lg"
+                    className="w-full bg-slate-900/80 border border-slate-800 text-sm px-3.5 py-2 rounded-lg text-white focus:outline-none focus:border-slate-600 transition"
                   />
                 </div>
                 <div>
@@ -752,7 +759,7 @@ export default function App() {
                   <select
                     value={category}
                     onChange={(e: any) => setCategory(e.target.value)}
-                    className="w-full bg-slate-900 text-slate-200 text-sm py-2 rounded-lg"
+                    className="w-full bg-slate-900 border border-slate-800 text-slate-200 text-sm px-3.5 py-2 rounded-lg focus:outline-none focus:border-slate-600 transition"
                   >
                     <option value="work">💼 Làm việc chuyên môn</option>
                     <option value="learning">📚 Học tập phát triển kỹ năng</option>
@@ -768,7 +775,7 @@ export default function App() {
                   placeholder="Ghi chú thêm thông tin chi tiết cần thực hiện..."
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full bg-slate-900/80 border border-slate-800 text-sm py-2 rounded-lg"
+                  className="w-full bg-slate-900/80 border border-slate-800 text-sm px-3.5 py-2 rounded-lg text-white focus:outline-none focus:border-slate-600 transition"
                 />
               </div>
 
@@ -777,11 +784,10 @@ export default function App() {
                   <label className="block text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1.5">Thời gian ước lượng (Phút)</label>
                   <input
                     type="number"
-                    min="5"
-                    max="480"
+                    placeholder="VD: 30"
                     value={estimatedMin}
-                    onChange={(e) => setEstimatedMin(Number(e.target.value))}
-                    className="w-full bg-slate-900/80 border border-slate-800 text-sm py-2 rounded-lg"
+                    onChange={(e) => setEstimatedMin(e.target.value === "" ? "" : Number(e.target.value))}
+                    className="w-full bg-slate-900/80 border border-slate-800 text-sm px-3.5 py-2 rounded-lg text-white focus:outline-none focus:border-slate-600 transition"
                   />
                 </div>
                 <div>
@@ -790,7 +796,7 @@ export default function App() {
                     type="datetime-local"
                     value={scheduledAt}
                     onChange={(e) => setScheduledAt(e.target.value)}
-                    className="w-full bg-slate-900/80 border border-slate-800 text-sm py-2 rounded-lg text-slate-300"
+                    className="w-full bg-slate-900/80 border border-slate-800 text-sm px-3.5 py-2 rounded-lg text-slate-300 focus:outline-none focus:border-slate-600 transition"
                   />
                 </div>
                 <div>
@@ -799,7 +805,7 @@ export default function App() {
                     type="datetime-local"
                     value={dueAt}
                     onChange={(e) => setDueAt(e.target.value)}
-                    className="w-full bg-slate-900/80 border border-slate-800 text-sm py-2 rounded-lg text-slate-300"
+                    className="w-full bg-slate-900/80 border border-slate-800 text-sm px-3.5 py-2 rounded-lg text-slate-300 focus:outline-none focus:border-slate-600 transition"
                   />
                 </div>
               </div>
